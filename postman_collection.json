@@ -1,0 +1,105 @@
+{
+  "info": {
+    "name": "Elastic AI Observability",
+    "description": "Collection di esempio per il progetto Elastic AI Observability (Node + Express + Elasticsearch + Ollama). Flusso consigliato: 1) Health check, 2) Login OK, 3) Login KO (genera un log ERROR), 4) Analisi AI.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Health check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/",
+          "host": ["{{baseUrl}}"],
+          "path": [""]
+        },
+        "description": "Verifica che l'applicazione sia avviata e risponda."
+      }
+    },
+    {
+      "name": "2. Login (OK)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/login",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "login"]
+        },
+        "description": "Login con credenziali valide. Genera un log di livello INFO su Elasticsearch (con password mascherata)."
+      }
+    },
+    {
+      "name": "3. Login (KO - genera log ERROR)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"hacker\",\n  \"password\": \"wrong\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/login",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "login"]
+        },
+        "description": "Login con credenziali errate: risponde 401 e genera un log di livello ERROR, utile per far emergere qualcosa nell'analisi AI."
+      }
+    },
+    {
+      "name": "4. Analisi AI",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": ""
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/ai/analyze",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "ai", "analyze"]
+        },
+        "description": "Recupera gli ultimi log da Elasticsearch e li fa analizzare da Ollama. NON richiede body. La risposta puo' richiedere qualche decina di secondi in base al modello."
+      }
+    },
+    {
+      "name": "5. Chiedi ai log (Q&A)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question\": \"quali errori sono piu' comuni?\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/ai/ask",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "ai", "ask"]
+        },
+        "description": "Q&A in linguaggio naturale sui log. Passa una domanda nel campo 'question' del body (es. \"quali sono gli endpoint che vanno piu' in errore?\"). L'AI risponde basandosi sui log su Elasticsearch."
+      }
+    }
+  ]
+}
